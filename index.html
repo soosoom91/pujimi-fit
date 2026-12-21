@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>푸지미핏</title>
+<meta name="claude:search" content="16주 체지방 감량 운동 계획을 담은 개인용 운동 다이어리 웹앱. 달력에서 날짜를 누르면 그날 근력 운동과 러닝머신 유산소가 나오고 항목마다 한 번에 체크한다. 떠 있는 타이머, 시작 무게 가이드, 체중 그래프가 있다. 딥 네이비와 세이지 그린의 차분한 모바일 앱 화면. 운동 일지, 헬스 트래커, 다이어트 플래너.">
+<meta name="theme-color" content="#172B43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="푸지미핏">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;
+--navy:#172B43;--slate:#34546B;--sage:#819A91;--ivory:#F5F1E8;
+--bg:light-dark(#F3F5F6,#0E151F);--card:light-dark(#FFFFFF,#16202D);--ink:light-dark(#172B43,#E9EEF2);--sub:light-dark(#6B7A88,#8D9BA8);
+--line:light-dark(#E6EAED,#243142);--soft:light-dark(#E8EEF1,#1E2B3A);--sumbg:light-dark(#172B43,#1B2D44);--sagebg:light-dark(#E7EEEB,#22322D)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Pretendard Variable",-apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+#app{max-width:560px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+header{padding-top:calc(14px + env(safe-area-inset-top,0px));margin-bottom:14px}
+.bar1{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.brand{font-weight:800;font-size:16px;letter-spacing:.02em;color:var(--ink)}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;position:relative}
+.iconbtn svg{width:22px;height:22px;stroke:var(--ink);stroke-width:1.8;fill:none;stroke-linecap:round}
+.iconbtn.run::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--sage)}
+.date{margin:8px 0 0;color:var(--sub);font-size:14px}
+.cheer{display:inline-flex;align-items:center;margin:10px 0 0;padding:8px 14px;border-radius:99px;border:0;background:var(--sagebg);color:light-dark(#4F6A60,#A9C2B8);font-size:15px;font-weight:600;min-height:40px}
+#splash .ch{margin-top:10px;font-size:17px;font-weight:600;color:#C9D8D2}
+h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25}
+.sum{background:var(--sumbg);color:#fff;border-radius:16px;padding:18px;margin-bottom:16px}
+.sum .k{font-size:13px;opacity:.75;display:flex;justify-content:space-between}
+.sum .day{font-size:32px;font-weight:700;margin:2px 0 14px;line-height:1.15}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{background:none;border:0;color:#fff;padding:0;text-align:center;font-size:12px;opacity:.9}
+.wd b{display:grid;place-items:center;margin:4px auto 0;width:34px;height:34px;border-radius:50%;font-weight:600;font-size:14px;background:rgba(255,255,255,.08)}
+.wd.plan b{background:rgba(255,255,255,.18)}
+.wd.part b{box-shadow:inset 0 0 0 2px var(--sage)}
+.wd.done b{background:var(--sage)}
+.wd.today b{background:#fff;color:var(--navy)}
+.wd.today.done b{background:var(--sage);color:#fff;box-shadow:0 0 0 2px #fff}
+.meters{border-top:1px solid rgba(255,255,255,.14);margin-top:16px;padding-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.meter{font-size:13px;opacity:.95}.meter b{display:block;font-size:17px;font-weight:600;margin-top:2px}
+.tb{height:4px;background:rgba(255,255,255,.16);border-radius:4px;overflow:hidden;margin-top:6px}
+.tb i{display:block;height:100%;background:var(--sage);border-radius:4px;transition:width .3s}
+.card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:12px;border:1px solid var(--line)}
+.card h2{margin:0;font-size:18px;font-weight:600;line-height:1.35}
+.sub{color:var(--sub);font-size:14px;margin:0}
+.pb{height:4px;background:var(--soft);border-radius:4px;overflow:hidden;margin:12px 0 4px}
+.pb i{display:block;height:100%;background:var(--sage);transition:width .3s}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.it:first-of-type{border-top:0}
+.it h3{margin:0;font-size:17px;font-weight:600}
+.it .sub{margin-top:2px}
+.it.on h3{color:var(--sub)}
+.chk{width:48px;height:48px;border-radius:50%;border:1.5px solid light-dark(#C9D1D7,#3A4A5C);background:transparent;display:grid;place-items:center;padding:0}
+.chk svg{width:22px;height:22px;stroke:transparent;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chk.on{background:var(--sage);border-color:var(--sage)}.chk.on svg{stroke:#fff}
+.kg{display:inline-flex;align-items:center;gap:4px;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:40px}
+.kg input{width:52px;border:0;background:transparent;font-size:16px;font-weight:600;text-align:right;padding:0}
+.kg input:focus{outline:none}.kg:focus-within{border-color:var(--sage)}
+.kg span{font-size:13px;color:var(--sub);white-space:nowrap}
+.guide{font-size:13px;color:var(--sub);margin-left:8px}
+.segs{margin:10px 0 0;padding:10px 12px;background:var(--bg);border-radius:12px;font-size:14px}
+.segs div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:3px 0}
+.segs span:nth-child(n+2){color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.toggle{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-top:10px}
+.toggle button{flex:1;border:0;background:transparent;border-radius:9px;min-height:40px;font-size:14px;color:var(--sub)}
+.toggle button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.done{margin-top:12px;padding:12px;border-radius:12px;background:var(--sagebg);color:light-dark(#4F6A60,#A9C2B8);text-align:center;font-weight:600}
+.link{background:none;border:0;color:var(--sub);text-decoration:underline;min-height:44px;font-size:14px;padding:0 4px}
+.swap{display:flex;gap:8px;margin-top:8px}
+.swap button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:600}
+details.memo{margin-top:6px}
+details.memo summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:44px;display:flex;align-items:center}
+textarea,.in{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-size:16px;min-height:48px}
+textarea{resize:vertical;min-height:72px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:24px;font-weight:700;line-height:1.15}
+.stat b small{font-size:14px;font-weight:600;margin-left:2px}
+.stat p{margin:4px 0 0;font-size:13px;color:var(--sub)}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calh button{border:0;background:transparent;width:44px;height:44px;font-size:22px;color:var(--sub);border-radius:12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.cal .h{font-size:13px;color:var(--sub);padding:4px 0}
+.cal button.d{height:44px;display:grid;place-items:center;border:0;background:transparent;padding:0;font-size:15px;position:relative}
+.cal .d i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-style:normal}
+.cal .d.out{color:var(--sub);opacity:.5}
+.cal .d.plan i{background:var(--soft)}
+.cal .d.part i{background:var(--sagebg);box-shadow:inset 0 0 0 1.5px var(--sage)}
+.cal .d.ok i{background:var(--sage);color:#fff;font-weight:600}
+.cal .d.walk::after{content:"";position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%;background:var(--sage)}
+.cal .d.t i{background:var(--navy);color:#fff;font-weight:600}
+.cal .d.t.ok i{background:var(--sage);box-shadow:0 0 0 2px var(--navy)}
+.cal .d.sel i{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--sub)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+.chart{width:100%;height:190px;display:block;margin-top:8px}
+.tip{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--sagebg);font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.fld{display:flex;align-items:center;gap:4px;background:var(--bg);border-radius:12px;padding:0 12px;border:1px solid var(--line)}
+.fld input{width:100%;border:0;background:transparent;font-size:17px;font-weight:600;padding:10px 0;min-height:46px;text-align:right}
+.fld input:focus{outline:none}.fld:focus-within{border-color:var(--sage)}
+.fld span{color:var(--sub);font-size:14px;white-space:nowrap}
+.phases{display:grid;gap:6px;margin-top:12px}
+.phs{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border-radius:12px;color:var(--sub)}
+.phs.on{background:var(--navy);color:#fff}
+.phs b{font-size:15px;font-weight:600;color:var(--ink)}.phs.on b{color:#fff}
+.phs small{font-size:13px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.tbl th,.tbl td{text-align:left;padding:9px 4px;border-top:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:13px;color:var(--sub);font-weight:500;border-top:0}
+.tbl td:last-child{white-space:nowrap}
+.notes{margin:8px 0 0;padding-left:18px;color:var(--sub);font-size:14px}
+.notes li{margin:6px 0}.notes li.red{color:#C2483E;font-weight:600}
+.btn{display:block;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--navy);color:#fff;font-weight:600;font-size:16px;margin-top:10px}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn.warn{background:transparent;color:#C2483E;border:1px solid var(--line)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{border:0;background:none;min-height:60px;font-size:12px;color:var(--sub);display:grid;place-items:center;gap:2px;padding:8px 0}
+nav svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ink);font-weight:600}
+/* timer popup */
+#tp{position:fixed;z-index:20;width:264px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 36px rgba(23,43,67,.22);display:none;touch-action:none}
+#tp.on{display:block}
+#tp .tph{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 0 14px;cursor:grab;user-select:none}
+#tp .tph span{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+#tp .tph svg{width:16px;height:16px;fill:var(--sub)}
+#tp .x{width:40px;height:40px;border:0;background:transparent;font-size:20px;color:var(--sub);border-radius:10px}
+#tp .tpb{padding:0 14px 14px}
+#tp .tt{font-size:44px;font-weight:700;text-align:center;margin:6px 0;font-variant-numeric:tabular-nums;letter-spacing:0}
+#tp.end .tt{color:var(--sage)}
+#tp .pre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#tp .pre button{min-height:36px;border:1px solid var(--line);background:transparent;border-radius:9px;font-size:13px}
+#tp .pre button.on{border-color:var(--navy);font-weight:600}
+#tp .ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px;margin-top:8px}
+#tp .ctl button{min-height:46px;border:0;border-radius:12px;font-weight:600}
+#tp .ctl .go{background:var(--navy);color:#fff}
+#tp .ctl .rs{background:var(--soft)}
+#tp .adj{display:flex;justify-content:center;gap:6px;margin-top:6px}
+#tp .adj button{border:0;background:transparent;color:var(--sub);font-size:13px;min-height:32px;padding:0 8px}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;display:none;z-index:30;max-width:90vw;text-align:center;font-size:15px}
+#toast.on{display:block}
+#splash{position:fixed;inset:0;z-index:50;background:var(--navy);color:var(--ivory);display:grid;place-items:center;text-align:center;transition:opacity .5s}
+#splash.off{opacity:0;pointer-events:none}
+#splash svg{width:112px;height:112px}
+#splash h2{margin:18px 0 0;font-size:26px;font-weight:700;letter-spacing:.04em}
+#splash p{margin:4px 0 0;font-size:15px;opacity:.85}
+#splash .sl{margin-top:22px;font-size:14px;opacity:.7}
+.foot{text-align:center;color:var(--sub);font-size:13px;margin:18px 0 6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div><svg viewBox="0 0 100 100" id="logoS"></svg><h2>PUJIMI FIT</h2><p>푸지미핏</p><p class="sl">건강하게 오래오래, 우리 푸지미.</p><p class="ch" id="chS"></p></div></div>
+<div id="app"><header id="hd"></header><main id="mn"></main></div>
+<div id="tp" role="dialog" aria-label="타이머">
+ <div class="tph" id="tph"><span><svg viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.3"/><circle cx="11" cy="4" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="12" r="1.3"/><circle cx="11" cy="12" r="1.3"/></svg>끌어서 옮기기</span><button class="x" data-a="tclose" aria-label="타이머 끄기">×</button></div>
+ <div class="tpb">
+  <div class="toggle" style="margin-top:2px"><button data-a="tmode" data-v="cd" id="tmcd">타이머</button><button data-a="tmode" data-v="sw" id="tmsw">스톱워치</button></div>
+  <div class="tt" id="tt" aria-live="polite">1:00</div>
+  <div class="pre" id="tpre"></div>
+  <div class="adj" id="tadj"><button data-a="tadd" data-v="-10">−10초</button><button data-a="tadd" data-v="10">+10초</button><button data-a="tadd" data-v="30">+30초</button></div>
+  <div class="ctl"><button class="rs" data-a="treset">리셋</button><button class="go" data-a="tgo" id="tgo">시작</button></div>
+ </div>
+</div>
+<div id="toast" role="status"></div>
+<nav id="nav">
+<button data-a="tab" data-v="today"><svg viewBox="0 0 24 24"><path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11"/></svg>오늘</button>
+<button data-a="tab" data-v="cal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>캘린더</button>
+<button data-a="tab" data-v="body"><svg viewBox="0 0 24 24"><path d="M3.5 17l5-5 4 3 8-8M15.5 7h5v5"/></svg>몸 기록</button>
+<button data-a="tab" data-v="plan"><svg viewBox="0 0 24 24"><path d="M8.5 6h12M8.5 12h12M8.5 18h12M4 6h.5M4 12h.5M4 18h.5"/></svg>플랜</button>
+</nav>
+<script>
+{
+/* ===== 고정 정보 ===== */
+const START='2026-12-21';   // 1주차 월요일
+const W0=78,WGOAL=73,HEIGHT=174;
+const REST=60;
+/* 응원 문구: 앱을 열 때마다 하나씩 랜덤, 오늘 화면에서 누르면 다음 문구 */
+const CHEERS=['내사랑 화이팅','푸지미 아이러브유 ♥','운동 안 해도 이뻐','오늘도 멋있어 우리 푸지미','무리하지 말고 천천히 ♥','건강하게 오래오래 같이 살자','수미니보다 오래 살기','세화니 만수무강','오래오래 건강하게','행복하게 오래오래','아푸지마 우래기 무리 노노'];
+let cheer=Math.floor(Math.random()*CHEERS.length);
+
+const K='pujimi-fit-v1';
+const DAYS=['일','월','화','수','목','금','토'];
+const LOGO='<rect x="13" y="36" width="8" height="28" rx="4" fill="#819A91"/><rect x="79" y="36" width="8" height="28" rx="4" fill="#819A91"/><path d="M30 72V30h12a11 11 0 0 1 0 22H30M42 30h30M57 30v42M57 50h12" fill="none" stroke="#F5F1E8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d)};
+const diffD=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+const monday=s=>addD(s,-((parse(s).getDay()+6)%7));
+const today=()=>fmt(new Date());
+const r1=n=>Math.round(n*10)/10;
+
+/* ===== 16주 계획 (엑셀) ===== */
+const PHASES=[
+ {name:'1~2주',from:1,to:2,str:15,car:30,carT:'30',tot:'55',week:90,weekT:'90',int:'평지~3%'},
+ {name:'3~4주',from:3,to:4,str:20,car:40,carT:'40',tot:'70',week:120,weekT:'120',int:'시간 우선 증가'},
+ {name:'5~8주',from:5,to:8,str:20,car:50,carT:'50',tot:'80',week:150,weekT:'150',int:'구간 루틴 적용'},
+ {name:'9~16주',from:9,to:16,str:20,car:50,carT:'50~60',tot:'80~90',week:150,weekT:'150~180',int:'여유 시 10분 추가'}];
+const phaseOf=wk=>PHASES.find(p=>wk>=p.from&&wk<=p.to)||PHASES[3];
+/* 시작 무게 가이드: 엑셀엔 kg 없음. 운동 초보 성인 남성 기준 참고값 */
+const GUIDE={'레그프레스':'40~60kg','체스트프레스':'20~30kg','랫풀다운':'25~35kg','레그컬':'15~25kg','덤벨 스쿼트':'덤벨 각 6~10kg','시티드로우':'25~35kg','숄더프레스':'15~20kg','덤벨 벤치프레스':'덤벨 각 8~12kg','플랭크':'맨몸 30~45초'};
+const STR=[
+ [{n:'레그프레스'},{n:'체스트프레스'},{n:'랫풀다운'},{n:'레그컬'}],
+ [{n:'덤벨 스쿼트'},{n:'체스트프레스'},{n:'시티드로우'},{n:'숄더프레스'}],
+ [{n:'레그프레스'},{n:'랫풀다운'},{n:'덤벨 벤치프레스'},{n:'플랭크',sec:1}]];
+const CAR5=[
+ [['0~5분','4.5','2%'],['5~20분','5','4%'],['20~35분','5','6%'],['35~45분','5','5%'],['45~50분','4.5','2%']],
+ [['준비 5분','4.5','2%'],['빠른 2분 + 회복 3분 × 8회','5~5.5 / 4.5~5','8% / 3%'],['마무리 5분','4.5','2%']],
+ [['0~5분','4.5','1%'],['5~45분','5~5.5','4%'],['45~50분','4','1%']]];
+const CAR12=[['0~5분','4','0~1%'],['5~25분','4.5~5','2~3%'],['25~30분','4','0~1%']];
+const CAR34=[['0~5분','4.5','1%'],['5~35분','5','3%'],['35~40분','4.5','1%']];
+const FRI_ALT=[['빠르게 걷기 30분','4.5~5','1~3%'],['실내 자전거 20분','편하게','-']];
+const GYMDOW={1:0,3:1,5:2};
+
+let S=null;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S)S=window.claude?.hot?.data?.S||{d:{},kg:{}};
+S.kg=S.kg||{};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>({S}));
+
+let tab='today',sel=today(),calM=parse(today());calM.setDate(1);
+const $=id=>document.getElementById(id);
+const rec=ds=>S.d[ds]||{};
+const mrec=ds=>S.d[ds]||(S.d[ds]={});
+
+function plan(ds){
+ const dd=diffD(ds,START),wk=Math.floor(dd/7)+1,inP=dd>=0&&wk<=16,r=rec(ds),dow=parse(ds).getDay();
+ let idx=r.swap!=null?r.swap:GYMDOW[dow];if(r.rest)idx=undefined;
+ const gym=dd>=0&&idx!=null,ph=phaseOf(Math.max(1,wk));
+ let car=[],alt=false;
+ if(gym){car=wk<=2?CAR12:wk<=4?CAR34:CAR5[idx];if(r.alt&&idx===2&&wk>=5){car=FRI_ALT;alt=true}}
+ return{dd,wk,inP,gym,idx,ph,car,alt,str:gym?STR[idx]:[],swapped:r.swap!=null&&GYMDOW[dow]!==r.swap};
+}
+const items=p=>p.gym?['wu',...p.str.map((_,i)=>'s'+i),'car','cd']:['walk','meal'];
+const req=p=>p.gym?[...p.str.map((_,i)=>'s'+i),'car']:['walk'];
+function status(ds){
+ const p=plan(ds),c=rec(ds).c||{};
+ if(!S.d[ds])return'';
+ if(!p.gym)return c.walk?'walk':'';
+ if(req(p).every(k=>c[k]))return'ok';
+ return items(p).some(k=>c[k])?'part':'';
+}
+const carMin=ds=>{const p=plan(ds);return p.gym&&rec(ds).c?.car?(p.alt?50:p.ph.car):0};
+const weekCar=ds=>{const m=monday(ds);let t=0;for(let i=0;i<7;i++)t+=carMin(addD(m,i));return t};
+const doneCount=()=>Object.keys(S.d).filter(k=>plan(k).inP&&status(k)==='ok').length;
+const dLabel=ds=>{const d=parse(ds);return`${d.getMonth()+1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`};
+const ck='<svg viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9"/></svg>';
+const chk=(on,ds,k,label)=>`<button class="chk ${on?'on':''}" data-a="ck" data-d="${ds}" data-k="${k}" aria-label="${esc(label)} 완료" aria-pressed="${!!on}">${ck}</button>`;
+
+function header(){
+ const titles={today:'오늘의 운동',cal:'캘린더',body:'몸 기록',plan:'16주 플랜'};
+ $('hd').innerHTML=`<div class="bar1"><span class="brand">PUJIMI FIT</span><button class="iconbtn ${TM.run?'run':''}" id="clk" data-a="topen" aria-label="타이머 열기"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg></button></div>
+ <p class="date">${tab==='cal'?`${calM.getFullYear()}년 ${calM.getMonth()+1}월`:dLabel(today())}</p><h1>${titles[tab]}</h1>${tab==='today'?`<button class="cheer" data-a="cheer" aria-label="다음 응원 문구">${esc(CHEERS[cheer])}</button>`:''}`;
+}
+
+function summary(){
+ const t=today(),p=plan(t),m=monday(t),st=status(t);
+ const cells=[0,1,2,3,4,5,6].map(i=>{const ds=addD(m,i),q=plan(ds),s=status(ds);
+  return`<button class="wd ${q.gym?'plan':''} ${s==='ok'?'done':s==='part'?'part':''} ${ds===t?'today':''}" data-a="go" data-v="${ds}" aria-label="${dLabel(ds)}">${DAYS[parse(ds).getDay()]}<b>${parse(ds).getDate()}</b></button>`}).join('');
+ const wc=weekCar(t),dn=doneCount();
+ const big=p.dd<0?'시작 전':st==='ok'?'오늘 운동 완료':p.gym?`DAY ${p.idx+1}`:'휴식일';
+ return`<div class="sum"><div class="k"><span>${p.inP?p.wk+'주차 · ':''}${p.gym?'근력 + 유산소':'가벼운 걷기'}</span><span>${p.ph.name}</span></div>
+ <div class="day">${big}</div><div class="week">${cells}</div>
+ <div class="meters"><div class="meter">이번 주 유산소<b class="num">${wc} / ${p.ph.weekT}분</b><div class="tb"><i style="width:${Math.min(100,wc/p.ph.week*100)}%"></i></div></div>
+ <div class="meter">16주 운동<b class="num">${dn} / 48회</b><div class="tb"><i style="width:${Math.min(100,dn/48*100)}%"></i></div></div></div></div>`;
+}
+
+function dayCard(ds,showDate){
+ const p=plan(ds),r=rec(ds),c=r.c||{};
+ if(p.dd<0)return`<div class="card"><h2>${dLabel(ds)}</h2><p class="sub">16주 프로그램은 ${dLabel(START)}에 시작해요.</p></div>`;
+ const its=items(p),dn=its.filter(k=>c[k]).length;
+ let h=`<div class="card">`;
+ if(p.gym){
+  h+=`<div class="ph"><h2>${showDate?dLabel(ds)+' · ':''}DAY ${p.idx+1}${showDate?'':' 운동 루틴'}</h2><span class="sub num">${dn}/${its.length}</span></div>
+  <p class="sub">${p.inP?p.wk+'주차 · ':''}근력 ${p.ph.str}분 · 유산소 ${p.alt?50:p.ph.carT}분 · 총 ${p.ph.tot}분</p>
+  <div class="pb"><i style="width:${dn/its.length*100}%"></i></div>
+  ${status(ds)==='ok'?'<div class="done">오늘 운동 완료. 수고했어요!</div>':''}
+  ${p.swapped?`<p class="sub" style="margin-top:8px">원래 휴식일인데 운동한 날로 바꿨어요 <button class="link" data-a="unswap" data-d="${ds}">되돌리기</button></p>`:''}
+  <div class="it ${c.wu?'on':''}"><div><h3>워밍업</h3><p class="sub">가볍게 걷기 5분</p></div>${chk(c.wu,ds,'wu','워밍업')}</div>
+  ${p.str.map((ex,i)=>`<div class="it ${c['s'+i]?'on':''}"><div><h3>${esc(ex.n)}</h3><p class="sub">${ex.sec?'2세트 × 30~45초':'2세트 × 10~12회 · 휴식 60초'}</p>
+   ${ex.sec?'':`<label class="kg"><input inputmode="decimal" data-f="kg" data-n="${esc(ex.n)}" value="${esc(S.kg[ex.n])}" placeholder="–" aria-label="${esc(ex.n)} 내 무게"><span>kg</span></label><span class="guide">가이드 ${esc(GUIDE[ex.n])}</span>`}</div>
+   ${chk(c['s'+i],ds,'s'+i,ex.n)}</div>`).join('')}
+  <div class="it ${c.car?'on':''}"><div><h3>유산소 ${p.alt?50:p.ph.carT}분</h3><p class="sub">${p.alt?'걷기 + 자전거':'러닝머신 경사 걷기'} · 대화 가능한 강도</p>
+   ${p.idx===2&&p.wk>=5?`<div class="toggle"><button class="${p.alt?'':'on'}" data-a="alt" data-d="${ds}" data-v="0">러닝머신 50분</button><button class="${p.alt?'on':''}" data-a="alt" data-d="${ds}" data-v="1">걷기 30 + 자전거 20</button></div>`:''}
+   <div class="segs">${p.car.map(s=>`<div><span>${esc(s[0])}</span><span>${esc(s[1])}${/\d/.test(s[1])?' km/h':''}</span><span>${esc(s[2])}</span></div>`).join('')}${p.wk>=9&&!p.alt?'<div><span>여유 있으면 +10분</span><span></span><span></span></div>':''}</div></div>
+   ${chk(c.car,ds,'car','유산소')}</div>
+  <div class="it ${c.cd?'on':''}"><div><h3>정리 운동</h3><p class="sub">천천히 걷기 · 스트레칭 5분</p></div>${chk(c.cd,ds,'cd','정리 운동')}</div>
+  ${p.swapped?'':`<p class="sub">오늘 못 가요? <button class="link" data-a="skipday" data-d="${ds}">휴식일로 바꾸기</button></p>`}`;
+ }else{
+  h+=`<div class="ph"><h2>${showDate?dLabel(ds)+' · ':''}휴식일</h2><span class="sub num">${dn}/${its.length}</span></div>
+  <p class="sub">${p.inP?p.wk+'주차 · ':''}걸음 수 8천~1만 보 목표</p>
+  <div class="pb"><i style="width:${dn/its.length*100}%"></i></div>
+  ${r.rest?`<p class="sub" style="margin-top:8px">원래 운동하는 날인데 휴식일로 바꿨어요 <button class="link" data-a="unrest" data-d="${ds}">되돌리기</button></p>`:''}
+  <div class="it ${c.walk?'on':''}"><div><h3>빠르게 걷기</h3><p class="sub">20분</p></div>${chk(c.walk,ds,'walk','빠르게 걷기')}</div>
+  <div class="it ${c.meal?'on':''}"><div><h3>식후 산책</h3><p class="sub">10~15분</p></div>${chk(c.meal,ds,'meal','식후 산책')}</div>
+  ${r.rest?'':`<p class="sub" style="margin-top:6px">이날 헬스에 갔다면</p><div class="swap">${[0,1,2].map(i=>`<button data-a="swap" data-d="${ds}" data-v="${i}">DAY ${i+1} 했어요</button>`).join('')}</div>`}`;
+ }
+ h+=`<details class="memo" ${r.memo?'open':''}><summary>메모 남기기</summary><textarea data-f="memo" data-d="${ds}" aria-label="메모" placeholder="컨디션, 아팠던 곳">${esc(r.memo)}</textarea></details></div>`;
+ return h;
+}
+
+function vCal(){
+ const y=calM.getFullYear(),mo=calM.getMonth(),n=new Date(y,mo+1,0).getDate(),off=(new Date(y,mo,1).getDay()+6)%7,t=today();
+ let cells=['월','화','수','목','금','토','일'].map(d=>`<div class="h">${d}</div>`).join('')+'<div></div>'.repeat(off);
+ for(let d=1;d<=n;d++){const ds=fmt(new Date(y,mo,d)),p=plan(ds),st=status(ds);
+  cells+=`<button class="d ${p.inP?'':'out'} ${p.gym?'plan':''} ${st} ${ds===t?'t':''} ${ds===sel?'sel':''}" data-a="sel" data-v="${ds}" aria-label="${dLabel(ds)}"><i>${d}</i></button>`}
+ const mk=Object.keys(S.d).filter(k=>{const d=parse(k);return d.getFullYear()===y&&d.getMonth()===mo});
+ return`<div class="stats"><div class="stat"><b>${mk.filter(k=>status(k)==='ok').length}<small>회</small></b><p>운동 완료</p></div>
+ <div class="stat"><b>${mk.reduce((a,k)=>a+carMin(k),0)}<small>분</small></b><p>유산소</p></div>
+ <div class="stat"><b>${mk.filter(k=>S.d[k].c?.walk).length}<small>회</small></b><p>산책</p></div></div>
+ <div class="card"><div class="calh"><button data-a="cal" data-v="-1" aria-label="이전 달">‹</button><h2>${mo+1}월</h2><button data-a="cal" data-v="1" aria-label="다음 달">›</button></div>
+ <div class="cal">${cells}</div>
+ <div class="legend"><span><i style="background:var(--soft)"></i>운동 예정</span><span><i style="background:var(--sagebg);box-shadow:inset 0 0 0 1.5px var(--sage)"></i>일부</span><span><i style="background:var(--sage)"></i>완료</span><span><i style="background:var(--sage);width:5px;height:5px"></i>산책</span></div></div>
+ <div id="dv">${dayCard(sel,true)}</div>`;
+}
+
+function weekAvgs(){
+ const m={};for(const k in S.d){const w=+S.d[k].w;if(w>0){const wk=monday(k);(m[wk]||(m[wk]=[])).push(w)}}
+ return Object.keys(m).sort().map(k=>({wk:k,avg:m[k].reduce((a,b)=>a+b,0)/m[k].length}));
+}
+function vBody(){
+ const t=today(),r=rec(t),wa=weekAvgs(),last=wa[wa.length-1],cur=last?last.avg:null,lost=cur!=null?W0-cur:0,need=W0-WGOAL;
+ let tip='';if(wa.length>=4&&cur>=wa[wa.length-4].avg-0.1)tip='최근 3주 체중이 거의 그대로예요. 계획대로 유산소를 5~10분 더해 보세요.';
+ const ws=Object.keys(S.d).filter(k=>+S.d[k].waist>0).sort(),lw=ws[ws.length-1],due=!lw||diffD(t,lw)>=14;
+ return`<div class="stats"><div class="stat"><b>${cur!=null?r1(cur):'–'}<small>kg</small></b><p>이번 주 평균</p></div>
+ <div class="stat"><b>${lost>0?'−'+r1(lost):cur!=null?'+'+r1(-lost):'0'}<small>kg</small></b><p>시작 ${W0}kg부터</p></div>
+ <div class="stat"><b>${r1(cur!=null?Math.max(0,cur-WGOAL):need)}<small>kg</small></b><p>목표 ${WGOAL}kg까지</p></div></div>
+ <div class="card"><h2>오늘 아침 기록</h2><p class="sub">체중은 아침 공복, 주간 평균으로 봐요</p>
+ <div class="two"><label class="fld"><input inputmode="decimal" data-f="w" data-d="${t}" value="${esc(r.w)}" placeholder="체중" aria-label="오늘 체중"><span>kg</span></label>
+ <label class="fld"><input inputmode="decimal" data-f="waist" data-d="${t}" value="${esc(r.waist)}" placeholder="허리" aria-label="오늘 허리둘레"><span>cm</span></label></div>
+ <p class="sub" style="margin-top:8px">${due?'허리둘레 잴 때가 됐어요 (2주마다)':'허리둘레는 2주마다 재요'}</p>
+ <div class="pb" style="margin-top:14px"><i style="width:${need>0?Math.max(0,Math.min(100,lost/need*100)):0}%"></i></div>
+ <div class="ph"><span class="sub">${W0}kg</span><span class="sub">목표 ${WGOAL}kg</span></div>
+ ${tip?`<div class="tip">${tip}</div>`:''}</div>
+ <div class="card"><h2>주간 평균 체중</h2>${wa.length?'<svg class="chart" id="wchart"></svg>':'<p class="sub" style="padding:16px 0">체중을 기록하면 그래프가 그려져요.</p>'}</div>
+ ${ws.length?`<div class="card"><h2>허리둘레</h2><table class="tbl"><tr><th>날짜</th><th>허리</th></tr>${ws.slice(-8).reverse().map(k=>`<tr><td>${parse(k).getMonth()+1}/${parse(k).getDate()}</td><td class="num">${esc(S.d[k].waist)} cm</td></tr>`).join('')}</table></div>`:''}`;
+}
+function drawChart(){
+ const svg=$('wchart');if(!svg)return;
+ const wa=weekAvgs(),W=svg.clientWidth||320,H=190,pl=30,pr=10,pt=14,pb=24;
+ const vals=[...wa.map(x=>x.avg),W0,WGOAL],mn=Math.floor(Math.min(...vals)-.5),mx=Math.ceil(Math.max(...vals)+.5);
+ const X=wk=>pl+(W-pl-pr)*(Math.floor(diffD(wk,START)/7)/15),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn||1));
+ let g='';
+ for(let v=mn;v<=mx;v++)if(mx-mn<=6||v%2===0)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--sub)">${v}</text>`;
+ g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(WGOAL)}" y2="${Y(WGOAL)}" stroke="var(--sage)" stroke-dasharray="4 4" stroke-width="1.5"/><text x="${W-pr}" y="${Y(WGOAL)-6}" text-anchor="end" font-size="12" fill="var(--sage)">목표 ${WGOAL}</text>`;
+ [1,4,8,12,16].forEach(w=>g+=`<text x="${pl+(W-pl-pr)*((w-1)/15)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--sub)">${w}주</text>`);
+ const pts=wa.map(x=>[X(x.wk),Y(x.avg)]);
+ g+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--ink)"/>`).join('');
+ const l=pts[pts.length-1];g+=`<text x="${l[0]+(l[0]>W-70?-6:6)}" y="${l[1]-8}" font-size="13" font-weight="600" fill="var(--ink)" text-anchor="${l[0]>W-70?'end':'start'}">${r1(wa[wa.length-1].avg)}kg</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+
+function vPlan(){
+ const wk=plan(today()).wk;
+ const segT=l=>`<table class="tbl"><tr><th>구간</th><th>속도 km/h</th><th>경사</th></tr>${l.map(s=>`<tr><td>${esc(s[0])}</td><td class="num">${esc(s[1])}</td><td class="num">${esc(s[2])}</td></tr>`).join('')}</table>`;
+ const exs=[...new Set(STR.flat().map(e=>e.n))];
+ return`<div class="card"><h2>16주 체지방 감량 · 주 3회</h2><p class="sub">${HEIGHT}cm · ${W0} → ${WGOAL}kg · 월·수·금 · ${dLabel(START)} 시작</p>
+ <div class="phases">${PHASES.map(p=>`<div class="phs ${wk>=p.from&&wk<=p.to?'on':''}"><b>${p.name}</b><small>근력 ${p.str} + 유산소 ${p.carT} = ${p.tot}분 · 주 유산소 ${p.weekT}분 · ${p.int}</small></div>`).join('')}</div></div>
+ <div class="card"><h2>근력 운동</h2><p class="sub">각 2세트 × 10~12회 · 휴식 60초</p>
+ <table class="tbl"><tr><th>요일</th><th>운동</th></tr>${STR.map((d,i)=>`<tr><td><b>${['월','수','금'][i]}</b></td><td style="white-space:normal">${d.map(e=>e.n+(e.sec?' 30~45초':'')).join(', ')}</td></tr>`).join('')}</table></div>
+ <div class="card"><h2>무게 가이드</h2><p class="sub">엑셀 기준은 "2~3회 여유 있는 무게"예요. 아래는 처음 시작할 때 참고할 무게예요. 기구마다 달라요.</p>
+ <table class="tbl"><tr><th>운동</th><th>시작 무게</th></tr>${exs.map(n=>`<tr><td>${esc(n)}</td><td class="num">${esc(GUIDE[n])}</td></tr>`).join('')}</table>
+ <ul class="notes"><li>12회를 했을 때 2~3회 더 할 수 있으면 딱 맞는 무게예요.</li><li>2세트 모두 12회가 쉬우면 다음엔 한 칸 올려요. 머신은 2.5~5kg, 덤벨은 1~2kg.</li><li>10회를 못 채우면 한 칸 내려요.</li><li>오늘 화면에서 종목마다 "내 무게"를 한 번 적어두면 다음에도 그대로 보여요.</li></ul></div>
+ <div class="card"><h2>유산소</h2><p class="sub">1~2주 30분 · 3~4주 40분 (경사 3% 이하, 시간부터 늘리기) · 5주부터 아래 50분 루틴</p>
+ <h3 style="margin:14px 0 0;font-size:16px">월 · DAY 1</h3>${segT(CAR5[0])}<h3 style="margin:14px 0 0;font-size:16px">수 · DAY 2 인터벌</h3>${segT(CAR5[1])}<h3 style="margin:14px 0 0;font-size:16px">금 · DAY 3</h3>${segT(CAR5[2])}</div>
+ <div class="card"><h2>꼭 기억하기</h2><ul class="notes">
+ <li>강도는 대화가 가능한 정도. 심박수 110~135는 참고치, 변속 시 135~145도 개인차 고려.</li>
+ <li>휴식일엔 빠르게 걷기 20분, 걸음 수는 점진적으로 8천~1만 보, 식후 산책 10~15분.</li>
+ <li>손잡이에 기대지 않기. 금요일은 걷기 30분 + 자전거 20분으로 대체 가능.</li>
+ <li>체중은 아침 공복 주간 평균, 허리둘레는 2주마다. 3주 정체 시 유산소 5~10분 추가.</li>
+ <li>통증이 있으면 경사를 낮추거나 자전거로 대체.</li>
+ <li class="red">흉통·어지럼증이 생기면 즉시 중단.</li>
+ <li>체력에 따라 강도를 조절해요. 감량 결과는 개인차가 있어요.</li></ul></div>
+ <div class="card"><h2>홈 화면에 추가</h2><p class="sub">아이폰: Safari 공유 버튼 → 홈 화면에 추가<br>갤럭시: Chrome 메뉴 → 홈 화면에 추가</p></div>
+ <div class="card"><h2>백업</h2><p class="sub">기록은 이 폰에만 저장돼요. 폰을 바꾸기 전에 백업 코드를 복사해 두세요.</p>
+ <button class="btn alt" data-a="copy">백업 코드 복사</button>
+ <textarea id="imp" style="margin-top:10px" placeholder="백업 코드를 붙여넣고 복원" aria-label="백업 코드"></textarea>
+ <button class="btn alt" data-a="imp">복원하기</button><button class="btn warn" data-a="reset">모든 기록 지우기</button></div>
+ <p class="foot">PUJIMI FIT · 건강하게 오래오래, 우리 푸지미.</p>`;
+}
+
+function render(keep){
+ const y=window.scrollY;
+ header();
+ $('mn').innerHTML=tab==='today'?summary()+dayCard(today(),false):tab==='cal'?vCal():tab==='body'?vBody():vPlan();
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+ if(tab==='body')drawChart();
+ if(keep)window.scrollTo(0,y);
+}
+const ro=new ResizeObserver(()=>{if(tab==='body')drawChart()});ro.observe(document.body);
+
+let tt;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+
+/* ===== 떠 있는 타이머 ===== */
+const TM={mode:'cd',dur:REST*1000,left:REST*1000,el:0,run:false,at:0};
+let tiv=null,ac=null;
+const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function beep(){try{if(!ac)return;[0,.3,.6].forEach(o=>{const g=ac.createGain(),os=ac.createOscillator();os.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime+o);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+o+.22);os.connect(g).connect(ac.destination);os.start(ac.currentTime+o);os.stop(ac.currentTime+o+.22)})}catch(e){}}
+function tnow(){if(!TM.run)return TM.mode==='cd'?TM.left:TM.el;const d=Date.now()-TM.at;return TM.mode==='cd'?TM.left-d:TM.el+d}
+function tdraw(){
+ const v=tnow();$('tt').textContent=mmss(TM.mode==='cd'?Math.ceil(v/1000)*1000:Math.floor(v/1000)*1000);
+ $('tmcd').classList.toggle('on',TM.mode==='cd');$('tmsw').classList.toggle('on',TM.mode==='sw');
+ $('tpre').style.display=$('tadj').style.display=TM.mode==='cd'?'':'none';
+ $('tpre').innerHTML=[30,60,90,180].map(s=>`<button data-a="tpre" data-v="${s}" class="${TM.dur===s*1000?'on':''}">${s%60?s+'초':s/60+'분'}</button>`).join('');
+ const paused=!TM.run&&((TM.mode==='cd'&&TM.left<TM.dur&&TM.left>0)||(TM.mode==='sw'&&TM.el>0));
+ $('tgo').textContent=TM.run?'일시정지':paused?'재개':'시작';
+ $('clk')?.classList.toggle('run',TM.run);
+ if(TM.mode==='cd'&&TM.run&&v<=0){TM.run=false;TM.left=0;clearInterval(tiv);$('tp').classList.add('end');$('tt').textContent='0:00';$('tgo').textContent='시작';beep();try{navigator.vibrate?.([300,150,300])}catch(e){}toast('타이머 끝!');$('clk')?.classList.remove('run')}
+}
+function tpause(){if(!TM.run)return;const v=tnow();if(TM.mode==='cd')TM.left=v;else TM.el=v;TM.run=false;clearInterval(tiv)}
+function tstart(){if(TM.mode==='cd'&&TM.left<=0)TM.left=TM.dur;$('tp').classList.remove('end');TM.at=Date.now();TM.run=true;clearInterval(tiv);tiv=setInterval(tdraw,200)}
+function treset(){tpause();TM.left=TM.dur;TM.el=0;$('tp').classList.remove('end')}
+let tpos=null;try{tpos=JSON.parse(localStorage.getItem(K+'-tp'))}catch(e){}
+function place(x,y){const tp=$('tp'),w=tp.offsetWidth,h=tp.offsetHeight;x=Math.max(8,Math.min(innerWidth-w-8,x));y=Math.max(8,Math.min(innerHeight-h-8,y));tp.style.left=x+'px';tp.style.top=y+'px';tpos={x,y}}
+function topen(){const tp=$('tp');tp.classList.add('on');if(tpos)place(tpos.x,tpos.y);else{const b=$('clk').getBoundingClientRect();place(b.right-tp.offsetWidth,b.bottom+8)}tdraw()}
+{const h=$('tph');let sx,sy,ox,oy,drag=false;
+ h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;h.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;ox=$('tp').offsetLeft;oy=$('tp').offsetTop;h.style.cursor='grabbing'});
+ h.addEventListener('pointermove',e=>{if(drag)place(ox+e.clientX-sx,oy+e.clientY-sy)});
+ const up=()=>{if(!drag)return;drag=false;h.style.cursor='';try{localStorage.setItem(K+'-tp',JSON.stringify(tpos))}catch(e){}};
+ h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+ addEventListener('resize',()=>{if($('tp').classList.contains('on')&&tpos)place(tpos.x,tpos.y)});}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,v=b.dataset.v,ds=b.dataset.d;
+ if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(err){}}
+ const was=ds?status(ds):'';
+ switch(a){
+  case'cheer':cheer=(cheer+1+Math.floor(Math.random()*(CHEERS.length-1)))%CHEERS.length;header();return;
+  case'tab':tab=v;window.scrollTo(0,0);render();return;
+  case'go':tab='cal';sel=v;calM=parse(v);calM.setDate(1);window.scrollTo(0,0);render();return;
+  case'sel':sel=v;render(true);$('dv')?.scrollIntoView({behavior:'smooth',block:'start'});return;
+  case'cal':calM.setMonth(calM.getMonth()+ +v);render(true);return;
+  case'ck':{const r=mrec(ds);r.c=r.c||{};r.c[b.dataset.k]=!r.c[b.dataset.k];break}
+  case'alt':mrec(ds).alt=v==='1';break;
+  case'swap':{const r=mrec(ds);r.swap=+v;delete r.rest;r.c={};break}
+  case'unswap':{const r=mrec(ds);delete r.swap;r.c={};break}
+  case'skipday':mrec(ds).rest=true;break;
+  case'unrest':delete mrec(ds).rest;break;
+  case'topen':if($('tp').classList.contains('on'))$('tp').classList.remove('on');else topen();return;
+  case'tclose':treset();$('tp').classList.remove('on');tdraw();return;
+  case'tmode':if(TM.mode!==v){tpause();TM.mode=v}tdraw();return;
+  case'tpre':tpause();TM.dur=+v*1000;TM.left=TM.dur;$('tp').classList.remove('end');tdraw();return;
+  case'tadd':{const d=+v*1000;if(TM.run){TM.left=Math.max(1000,tnow()+d);TM.at=Date.now()}else TM.left=Math.max(1000,TM.left+d);$('tp').classList.remove('end');tdraw();return}
+  case'tgo':if(TM.run)tpause();else tstart();tdraw();return;
+  case'treset':treset();tdraw();return;
+  case'copy':{const t=JSON.stringify(S);navigator.clipboard?.writeText(t).then(()=>toast('백업 코드를 복사했어요'),()=>{$('imp').value=t;toast('아래 칸의 코드를 직접 복사해 주세요')});return}
+  case'imp':try{const x=JSON.parse($('imp').value);if(!x.d)throw 0;S=x;S.kg=S.kg||{};toast('복원했어요')}catch(err){toast('백업 코드가 올바르지 않아요');return}break;
+  case'reset':if(b.dataset.sure){S={d:{},kg:{}};toast('초기화했어요')}else{b.dataset.sure=1;b.textContent='한 번 더 누르면 모두 지워져요';return}break;
+  default:return;
+ }
+ save();
+ if(ds&&status(ds)==='ok'&&was!=='ok')toast(`운동 완료! 16주 중 ${doneCount()}회째예요`);
+ render(true);
+});
+document.addEventListener('input',e=>{
+ const el=e.target,f=el.dataset.f;if(!f)return;
+ if(f==='kg')S.kg[el.dataset.n]=el.value;else mrec(el.dataset.d)[f]=el.value;
+ if(f==='kg')document.querySelectorAll(`[data-f="kg"]`).forEach(x=>{if(x!==el&&x.dataset.n===el.dataset.n)x.value=el.value});
+ save();
+});
+document.addEventListener('change',e=>{const f=e.target.dataset.f;if(tab==='body'&&(f==='w'||f==='waist'))render(true)});
+
+$('logoS').innerHTML=LOGO;$('chS').textContent=CHEERS[cheer];
+render();tdraw();
+setTimeout(()=>{$('splash').classList.add('off');setTimeout(()=>$('splash').remove(),600)},1300);
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
