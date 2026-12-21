@@ -35,7 +35,8 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));margin-bottom:14px}
 .iconbtn svg{width:22px;height:22px;stroke:var(--ink);stroke-width:1.8;fill:none;stroke-linecap:round}
 .iconbtn.run::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--sage)}
 .date{margin:8px 0 0;color:var(--sub);font-size:14px}
-.cheer{display:inline-flex;align-items:center;margin:10px 0 0;padding:8px 14px;border-radius:99px;border:0;background:var(--sagebg);color:light-dark(#4F6A60,#A9C2B8);font-size:15px;font-weight:600;min-height:40px}
+.cheer .who{font-size:13px;font-weight:700;margin-right:8px;opacity:.75}
+.cheer{display:inline-flex;align-items:center;flex-wrap:wrap;text-align:left;margin:10px 0 0;padding:8px 14px;border-radius:99px;border:0;background:var(--sagebg);color:light-dark(#4F6A60,#A9C2B8);font-size:15px;font-weight:600;min-height:40px}
 #splash .ch{margin-top:10px;font-size:17px;font-weight:600;color:#C9D8D2}
 h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25}
 .sum{background:var(--sumbg);color:#fff;border-radius:16px;padding:18px;margin-bottom:16px}
@@ -266,7 +267,7 @@ const chk=(on,ds,k,label)=>`<button class="chk ${on?'on':''}" data-a="ck" data-d
 function header(){
  const titles={today:'오늘의 운동',cal:'캘린더',body:'몸 기록',plan:'16주 플랜'};
  $('hd').innerHTML=`<div class="bar1"><span class="brand">PUJIMI FIT</span><button class="iconbtn ${TM.run?'run':''}" id="clk" data-a="topen" aria-label="타이머 열기"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg></button></div>
- <p class="date">${tab==='cal'?`${calM.getFullYear()}년 ${calM.getMonth()+1}월`:dLabel(today())}</p><h1>${titles[tab]}</h1>${tab==='today'?`<button class="cheer" data-a="cheer" aria-label="다음 응원 문구">${esc(CHEERS[cheer])}</button>`:''}`;
+ <p class="date">${tab==='cal'?`${calM.getFullYear()}년 ${calM.getMonth()+1}월`:dLabel(today())}</p><h1>${titles[tab]}</h1>${tab==='today'?`<button class="cheer" data-a="cheer" aria-label="다음 응원 문구"><span class="who">공주 says</span>“${esc(CHEERS[cheer])}”</button>`:''}`;
 }
 
 function summary(){
@@ -478,7 +479,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{const f=e.target.dataset.f;if(tab==='body'&&(f==='w'||f==='waist'))render(true)});
 
-$('logoS').innerHTML=LOGO;$('chS').textContent=CHEERS[cheer];
+$('logoS').innerHTML=LOGO;$('chS').textContent='공주 says “'+CHEERS[cheer]+'”';
 render();tdraw();
 setTimeout(()=>{$('splash').classList.add('off');setTimeout(()=>$('splash').remove(),600)},1300);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
